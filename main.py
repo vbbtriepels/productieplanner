@@ -4,6 +4,14 @@ conn = sqlite3.connect("gebruikers.db")
 cursor = conn.cursor()
 
 tabelnaam = "'Productie Planner'"
+kolommen = ["Auto Model", "Aantal", "Productie Datum", "Status"]
+hoofdMenuOpties = ["invoeren"]
+
+def hoofdmenu():
+    print("Welkom bij de productieplanner!")
+    optie = input("Wat wilt u doen: ").strip().lower()
+    if optie == "invoeren":
+        dataInvoeren()
 
 def maakTabel(): 
     cursor.execute(f"""CREATE TABLE IF NOT EXISTS {tabelnaam} (
@@ -35,8 +43,8 @@ def dataInvoeren():
     conn.commit()
 
 def main():
-    maakTabel()
-    # TODO gebruik dataInvoeren()
+    hoofdmenu()
+
     conn.close()
 
 if __name__ == "__main__":
