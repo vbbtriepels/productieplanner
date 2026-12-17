@@ -6,7 +6,7 @@ cursor = conn.cursor()
 
 tabelnaam = "'Productie Planner'"
 kolommen = ["Auto Model", "Aantal", "Productie Datum", "Status"]
-hoofdMenuOpties = ["help", "invoeren", "exit"]
+hoofdMenuOpties = ["help", "invoeren", "verwijder", "exit"]
 
 def hoofdmenu():
     print("Welkom bij de productieplanner!")
@@ -17,6 +17,8 @@ def hoofdmenu():
         sys.exit()
     elif optie == "invoeren":
         dataInvoeren()
+    elif optie == "verwijder":
+        dataVerwijderen()
     else:
         print("Optie niet herkend.")
 
@@ -49,6 +51,14 @@ def dataInvoeren():
     cursor.execute(query, waardes)
     conn.commit()
 
+def dataVerwijderen():
+    PId = input("Wat is het id: ").strip() # TODO maak een functie waarbij de gebruiker het ID kan ophalen a.d.h.v. een datum of naam
+    veiligheidsmaatregel = input("Weet u het zeker (ja/nee): ").lower().strip()
+    if veiligheidsmaatregel in ("ja", "j", "y", "yes"):
+        cursor.execute(f"DELETE FROM {tabelnaam} WHERE id='{PId}'")
+    else:
+        print("Data niet verwijderd.")
+
 def help():
     print("Opties: ")
     for optie in hoofdMenuOpties:
@@ -59,7 +69,7 @@ def main():
     running = True
     while running:
         hoofdmenu()
-    # TODO verwijder functie die ook de metadata in sqlite3 verwijderd zodat de autoincrement werkt voor de volgende data
+    # TODO verwijder functie die ook de metadata in sqlite-sequence verwijderd zodat de autoincrement werkt voor de volgende data
 
     conn.close()
 
