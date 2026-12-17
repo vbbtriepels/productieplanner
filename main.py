@@ -14,9 +14,29 @@ def maakTabel():
                         Status TEXT NOT NULL)""") # Maakt een SQLite tabel aan met verschillende kolommen
     conn.commit() # past alles hierboven toe aan het bestand "gebruikers.db"
 
+def dataInvoeren():
+    cursor.execute(f"PRAGMA table_info({tabelnaam})")
+    pragmaData = cursor.fetchall() # alle metadata van de kolommen vanuit de tabel van sqlite3
+    if not pragmaData: # als er geen tabel metadata bestaat
+        print(f"Tabel {tabelnaam} bestaat niet.")
+        return
+    kolommenInvoeren = [
+        pragmaWaarde[1] for pragmaWaarde in pragmaData # for elke kolom in pragmaData pakt hij de waarde
+        if not (pragmaWaarde[5] == 1 and pragmaWaarde[2].upper() == 'INTEGER') # pragmaWaarde[5] is een 1 als de id een primary key is en een 0 als dat niet zo is
+    ]
+    waardes = []
+    for kolom in kolommen:
+        waarde = input(f"Waarde voor {kolom}: ").strip()
+        waardes.append(waarde)
+    kolomnamen = ", ".join(kolommenInvoeren) # maakt een str met alle kolomnamen waar waardes ingevoerd in moeten worden gescheiden met een comma
+    plaatsvervanger = ", ".join(["?"] * len(kolommenInvoeren)) # maakt een str met vraagtekens gescheiden met comma's, evenveel als als dat er kolommen zijn
+    query = f"INSERT INTO {tabelnaam} ({kolomnamen}) VALUES ({plaatsvervanger})"
+    cursor.execute(query, waardes)
+    conn.commit()
+
 def main():
     maakTabel()
-
+    # TODO gebruik dataInvoeren()
     conn.close()
 
 if __name__ == "__main__":
