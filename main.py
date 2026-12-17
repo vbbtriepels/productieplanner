@@ -6,7 +6,7 @@ cursor = conn.cursor()
 
 tabelnaam = "'Productie Planner'"
 kolommen = ["Auto Model", "Aantal", "Productie Datum", "Status"]
-hoofdMenuOpties = ["help", "invoeren", "verwijder", "exit"]
+hoofdMenuOpties = ["help", "invoeren", "verwijder", "ophalen", "exit"]
 
 def hoofdmenu():
     print("Welkom bij de productieplanner!")
@@ -17,6 +17,8 @@ def hoofdmenu():
         sys.exit()
     elif optie == "invoeren":
         dataInvoeren()
+    elif optie == "ophalen":
+        idOphalen()
     elif optie == "verwijder":
         dataVerwijderen()
     else:
@@ -59,17 +61,30 @@ def dataVerwijderen():
     else:
         print("Data niet verwijderd.")
 
+def idOphalen():
+    # datum / model
+    datumOfNaam = input("Wilt u gebruik maken van een productiedatum of een modelaam: ").strip().lower()
+    if datumOfNaam == "productiedatum":
+        datum = input("Van welke productiedatum wilt u het id zien: ").strip().lower()
+        cursor.execute(f"SELECT * FROM {tabelnaam} WHERE Productie_Datum='{datum}'")
+        resultaat = cursor.fetchall()
+        print("Het id: " + str(result[0][0]))
+    elif datumOfNaam == "modelnaam":
+        modelnaam = input("Van welke modelnaam wilt u het id zien: ").lower().strip()
+        cursor.execute(F"SELECT * FROM {tabelnaam} WHERE Auto-Model='{modelnaam}'")
+        resultaat = cursor.fetchall()
+        print("Het id: " + str(result[0][0]))
+
 def help():
     print("Opties: ")
     for optie in hoofdMenuOpties:
         print(" -" + i)
 
 def main():
-    maaktabel()
+    maakTabel()
     running = True
     while running:
         hoofdmenu()
-    # TODO verwijder functie die ook de metadata in sqlite-sequence verwijderd zodat de autoincrement werkt voor de volgende data
 
     conn.close()
 
