@@ -1,16 +1,21 @@
 import sqlite3
+import sys
 
 conn = sqlite3.connect("gebruikers.db")
 cursor = conn.cursor()
 
 tabelnaam = "'Productie Planner'"
 kolommen = ["Auto Model", "Aantal", "Productie Datum", "Status"]
-hoofdMenuOpties = ["invoeren"]
+hoofdMenuOpties = ["help", "invoeren", "exit"]
 
 def hoofdmenu():
     print("Welkom bij de productieplanner!")
     optie = input("Wat wilt u doen: ").strip().lower()
-    if optie == "invoeren":
+    if optie == "help":
+        help()
+    elif optie == "exit":
+        sys.exit()
+    elif optie == "invoeren":
         dataInvoeren()
 
 def maakTabel(): 
@@ -41,6 +46,11 @@ def dataInvoeren():
     query = f"INSERT INTO {tabelnaam} ({kolomnamen}) VALUES ({plaatsvervanger})"
     cursor.execute(query, waardes)
     conn.commit()
+
+def help():
+    print("Opties: ")
+    for optie in hoofdMenuOpties:
+        print(" -" + i)
 
 def main():
     hoofdmenu()
