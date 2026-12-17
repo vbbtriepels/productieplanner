@@ -68,17 +68,17 @@ def idOphalen():
         datum = input("Van welke productiedatum wilt u het id zien: ").strip().lower()
         cursor.execute(f"SELECT * FROM {tabelnaam} WHERE Productie_Datum='{datum}'")
         resultaat = cursor.fetchall()
-        print("Het id: " + str(result[0][0]))
+        print("Het id: " + str(resultaat[0][0]))
     elif datumOfNaam == "modelnaam":
         modelnaam = input("Van welke modelnaam wilt u het id zien: ").lower().strip()
         cursor.execute(F"SELECT * FROM {tabelnaam} WHERE Auto-Model='{modelnaam}'")
         resultaat = cursor.fetchall()
-        print("Het id: " + str(result[0][0]))
+        print("Het id: " + str(resultaat[0][0]))
 
 def help():
     print("Opties: ")
     for optie in hoofdMenuOpties:
-        print(" -" + i)
+        print(" -" + optie)
 
 def main():
     maakTabel()
