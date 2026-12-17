@@ -17,6 +17,8 @@ def hoofdmenu():
         sys.exit()
     elif optie == "invoeren":
         dataInvoeren()
+    else:
+        print("Optie niet herkend.")
 
 def maakTabel(): 
     cursor.execute(f"""CREATE TABLE IF NOT EXISTS {tabelnaam} (
@@ -53,7 +55,11 @@ def help():
         print(" -" + i)
 
 def main():
-    hoofdmenu()
+    maaktabel()
+    running = True
+    while running:
+        hoofdmenu()
+    # TODO verwijder functie die ook de metadata in sqlite3 verwijderd zodat de autoincrement werkt voor de volgende data
 
     conn.close()
 
