@@ -1,16 +1,15 @@
 import sqlite3
 import sys
 
-conn = sqlite3.connect("gebruikers.db")
+conn = sqlite3.connect("planner.db")
 cursor = conn.cursor()
 
 tabelnaam = "'Productie Planner'"
 kolommen = ["Auto Model", "Aantal", "Productie Datum", "Status"]
 hoofdMenuOpties = ["help", "invoeren", "verwijder", "ophalen", "exit"]
 
-def hoofdmenu():
-    print("Welkom bij de productieplanner!")
-    optie = input("Wat wilt u doen: ").strip().lower()
+def hoofdmenu(): # het hoofdmenu, dit blijf in de main() herhalen tot er exit is gegeven
+    optie = input("\nWat wilt u doen: ").strip().lower()
     if optie == "help":
         help()
     elif optie == "exit":
@@ -24,16 +23,16 @@ def hoofdmenu():
     else:
         print("Optie niet herkend.")
 
-def maakTabel(): 
+def maakTabel(): # wordt 1 keer uitgevoerd aan het begin van het script, daarna niet meer
     cursor.execute(f"""CREATE TABLE IF NOT EXISTS {tabelnaam} (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                         Auto_Model TEXT NOT NULL,
                         Aantal TEXT NOT NULL,
                         Productie_Datum TEXT NOT NULL,
                         Status TEXT NOT NULL)""") # Maakt een SQLite tabel aan met verschillende kolommen
-    conn.commit() # past alles hierboven toe aan het bestand "gebruikers.db"
+    conn.commit() # past alles hierboven toe aan het bestand "planner.db"
 
-def dataInvoeren():
+def dataInvoeren(): # deze functie is verantwoordelijk voor het invoeren van data in de tabel
     cursor.execute(f"PRAGMA table_info({tabelnaam})")
     pragmaData = cursor.fetchall() # alle metadata van de kolommen vanuit de tabel van sqlite3
     if not pragmaData: # als er geen tabel metadata bestaat
@@ -44,16 +43,21 @@ def dataInvoeren():
         if not (pragmaWaarde[5] == 1 and pragmaWaarde[2].upper() == 'INTEGER') # pragmaWaarde[5] is een 1 als de id een primary key is en een 0 als dat niet zo is
     ]
     waardes = []
-    for kolom in kolommen:
-        waarde = input(f"Waarde voor {kolom}: ").strip()
-        waardes.append(waarde)
+    for kolom in kolommen: # een for loop die bij elke item blijft gaan totdat de waarde niet leeg is
+        while True:
+            waarde = input(f"Waarde voor {kolom}: ").strip()
+            if waarde == "":
+                print("Waarde kan niet leeg zijn.")
+            else:
+                waardes.append(waarde)
+                break
     kolomnamen = ", ".join(kolommenInvoeren) # maakt een str met alle kolomnamen waar waardes ingevoerd in moeten worden gescheiden met een comma
     plaatsvervanger = ", ".join(["?"] * len(kolommenInvoeren)) # maakt een str met vraagtekens gescheiden met comma's, evenveel als als dat er kolommen zijn
     query = f"INSERT INTO {tabelnaam} ({kolomnamen}) VALUES ({plaatsvervanger})"
     cursor.execute(query, waardes)
     conn.commit()
 
-def dataVerwijderen():
+def dataVerwijderen(): # deze functie is verantwoordelijk om data te verwijderen uit een tabel
     PId = input("Wat is het id: ").strip() # TODO maak een functie waarbij de gebruiker het ID kan ophalen a.d.h.v. een datum of naam
     veiligheidsmaatregel = input("Weet u het zeker (ja/nee): ").lower().strip()
     if veiligheidsmaatregel in ("ja", "j", "y", "yes"):
@@ -61,27 +65,34 @@ def dataVerwijderen():
     else:
         print("Data niet verwijderd.")
 
-def idOphalen():
+def idOphalen(): # deze functie is er als de gebruiker het id van een item wilt vinden dmv een modelnaam of een datum
     # datum / model
     datumOfNaam = input("Wilt u gebruik maken van een productiedatum of een modelaam: ").strip().lower()
-    if datumOfNaam == "productiedatum":
+    if datumOfNaam in ("productiedatum", "datum", "productie"):
         datum = input("Van welke productiedatum wilt u het id zien: ").strip().lower()
         cursor.execute(f"SELECT * FROM {tabelnaam} WHERE Productie_Datum='{datum}'")
         resultaat = cursor.fetchall()
-        print("Het id: " + str(resultaat[0][0]))
-    elif datumOfNaam == "modelnaam":
+        try:
+            print("Het id: " + str(resultaat[0][0]))
+        except IndexError:
+            print("De productiedatum bestaat niet")
+    elif datumOfNaam in ("modelnaam", "model", "naam"):
         modelnaam = input("Van welke modelnaam wilt u het id zien: ").lower().strip()
-        cursor.execute(F"SELECT * FROM {tabelnaam} WHERE Auto-Model='{modelnaam}'")
+        cursor.execute(F"SELECT * FROM {tabelnaam} WHERE Auto_Model='{modelnaam}'")
         resultaat = cursor.fetchall()
-        print("Het id: " + str(resultaat[0][0]))
+        try:
+            print("Het id: " + str(resultaat[0][0]))
+        except IndexError:
+            print("Het model bestaat niet")
 
-def help():
+def help(): # print alle opties
     print("Opties: ")
     for optie in hoofdMenuOpties:
         print(" -" + optie)
 
-def main():
+def main(): # main loop
     maakTabel()
+    print("Welkom bij de productieplanner!")
     running = True
     while running:
         hoofdmenu()
