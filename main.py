@@ -5,9 +5,9 @@ conn = sqlite3.connect("planner.db")
 cursor = conn.cursor()
 
 # basis variabelen
-tabelnaam = "'Productie Planner'"
-kolommen = ["Id", "Auto Model", "Aantal", "Productie Datum", "Status"]
-hoofdMenuOpties = ["help", "invoeren", "weergeven", "ophalen", "verwijder", "exit"]
+tabelnaam = "'Productie Orders'"
+kolommen = ["Auto Model", "Aantal", "Productie Datum", "Status"]
+hoofdMenuOpties = ["help", "invoeren", "weergeven", "ophalen", "verwijder", "exit"] # TODO wijzig functie
 
 def hoofdmenu(): # het hoofdmenu, dit blijf in de main() herhalen tot er exit is gegeven
     optie = input("\nWat wilt u doen: ").strip().lower()
@@ -64,18 +64,21 @@ def dataInvoeren(): # deze functie is verantwoordelijk voor het invoeren van dat
     cursor.execute(f"INSERT INTO {tabelnaam} ({kolomnamen}) VALUES ({plaatsvervanger})", waardes)
     conn.commit()
 
-def afspraakWeergeven():
+def afspraakWeergeven(): # DONE
     while True:
         PId = input("Van welke afspraak (id) wilt u informatie zien: ").strip().lower()
         if PId == "":
             print("Waarde kan niet leeg zijn.")
         else:
-            cursor.execute(f"SELECT * FROM {tabelnaam} WHERE id='{PId}'")
-            resultaat = cursor.fetchall()
-            if resultaat:
-                print(" | ".join(kolommen))
-                for rij in resultaat:
-                    print(" | ".join(str(waarde) for waarde in rij))
+            resultaten = []
+            for id in PId:
+                cursor.execute(f"SELECT * FROM {tabelnaam} WHERE id='{id}'")
+                resultaten.append(cursor.fetchall())
+            if resultaten:
+                print("Id | " + " | ".join(kolommen))
+                for rij in resultaten:
+                    for item in rij:
+                        print(" | ".join(str(waarde) for waarde in item))
             else:
                 print("Geen afspraak gevonden met dit id.")
             break
@@ -110,11 +113,12 @@ def idOphalen(): # deze functie is er als de gebruiker het id van een item wilt 
         except IndexError:
             print("Het model bestaat niet")
 
-def dataVerwijderen(): # deze functie is verantwoordelijk om data te verwijderen uit een tabel
-    PId = input("Wat is het id: ").strip()
+def dataVerwijderen(): # deze functie is verantwoordelijk om data te verwijderen uit een tabel | DONE
+    PId = input("Wat zijn de id's: ").strip()
     veiligheidsmaatregel = input("Weet u het zeker (ja/nee): ").lower().strip()
     if veiligheidsmaatregel in ("ja", "j", "y", "yes"):
-        cursor.execute(f"DELETE FROM {tabelnaam} WHERE id='{PId}'")
+        for id in PId:
+            cursor.execute(f"DELETE FROM {tabelnaam} WHERE id='{id}'")
         conn.commit()
     else:
         print("Data niet verwijderd.")
