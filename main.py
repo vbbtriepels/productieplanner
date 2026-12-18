@@ -4,22 +4,25 @@ import sys
 conn = sqlite3.connect("planner.db")
 cursor = conn.cursor()
 
+# basis variabelen
 tabelnaam = "'Productie Planner'"
-kolommen = ["Auto Model", "Aantal", "Productie Datum", "Status"]
-hoofdMenuOpties = ["help", "invoeren", "verwijder", "ophalen", "exit"]
+kolommen = ["Id", "Auto Model", "Aantal", "Productie Datum", "Status"]
+hoofdMenuOpties = ["help", "invoeren", "weergeven", "ophalen", "verwijder", "exit"]
 
 def hoofdmenu(): # het hoofdmenu, dit blijf in de main() herhalen tot er exit is gegeven
     optie = input("\nWat wilt u doen: ").strip().lower()
     if optie == "help":
         help()
-    elif optie == "exit":
-        sys.exit()
     elif optie == "invoeren":
         dataInvoeren()
+    elif optie == "weergeven":
+        afspraakWeergeven()
     elif optie == "ophalen":
         idOphalen()
     elif optie == "verwijder":
         dataVerwijderen()
+    elif optie == "exit":
+            sys.exit()
     else:
         print("Optie niet herkend.")
 
@@ -31,6 +34,11 @@ def maakTabel(): # wordt 1 keer uitgevoerd aan het begin van het script, daarna 
                         Productie_Datum TEXT NOT NULL,
                         Status TEXT NOT NULL)""") # Maakt een SQLite tabel aan met verschillende kolommen
     conn.commit() # past alles hierboven toe aan het bestand "planner.db"
+
+def help(): # print alle opties
+    print("Opties: ")
+    for optie in hoofdMenuOpties:
+        print(" -" + optie.capitalize())
 
 def dataInvoeren(): # deze functie is verantwoordelijk voor het invoeren van data in de tabel
     cursor.execute(f"PRAGMA table_info({tabelnaam})")
@@ -56,14 +64,21 @@ def dataInvoeren(): # deze functie is verantwoordelijk voor het invoeren van dat
     cursor.execute(f"INSERT INTO {tabelnaam} ({kolomnamen}) VALUES ({plaatsvervanger})", waardes)
     conn.commit()
 
-def dataVerwijderen(): # deze functie is verantwoordelijk om data te verwijderen uit een tabel
-    PId = input("Wat is het id: ").strip()
-    veiligheidsmaatregel = input("Weet u het zeker (ja/nee): ").lower().strip()
-    if veiligheidsmaatregel in ("ja", "j", "y", "yes"):
-        cursor.execute(f"DELETE FROM {tabelnaam} WHERE id='{PId}'")
-        conn.commit()
-    else:
-        print("Data niet verwijderd.")
+def afspraakWeergeven():
+    while True:
+        PId = input("Van welke afspraak (id) wilt u informatie zien: ").strip().lower()
+        if PId == "":
+            print("Waarde kan niet leeg zijn.")
+        else:
+            cursor.execute(f"SELECT * FROM {tabelnaam} WHERE id='{PId}'")
+            resultaat = cursor.fetchall()
+            if resultaat:
+                print(" | ".join(kolommen))
+                for rij in resultaat:
+                    print(" | ".join(str(waarde) for waarde in rij))
+            else:
+                print("Geen afspraak gevonden met dit id.")
+            break
 
 def idOphalen(): # deze functie is er als de gebruiker het id van een item wilt vinden dmv een modelnaam of een datum
     # datum / model
@@ -95,10 +110,14 @@ def idOphalen(): # deze functie is er als de gebruiker het id van een item wilt 
         except IndexError:
             print("Het model bestaat niet")
 
-def help(): # print alle opties
-    print("Opties: ")
-    for optie in hoofdMenuOpties:
-        print(" -" + optie)
+def dataVerwijderen(): # deze functie is verantwoordelijk om data te verwijderen uit een tabel
+    PId = input("Wat is het id: ").strip()
+    veiligheidsmaatregel = input("Weet u het zeker (ja/nee): ").lower().strip()
+    if veiligheidsmaatregel in ("ja", "j", "y", "yes"):
+        cursor.execute(f"DELETE FROM {tabelnaam} WHERE id='{PId}'")
+        conn.commit()
+    else:
+        print("Data niet verwijderd.")
 
 def main(): # main loop
     maakTabel()
