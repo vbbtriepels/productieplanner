@@ -53,15 +53,15 @@ def dataInvoeren(): # deze functie is verantwoordelijk voor het invoeren van dat
                 break
     kolomnamen = ", ".join(kolommenInvoeren) # maakt een str met alle kolomnamen waar waardes ingevoerd in moeten worden gescheiden met een comma
     plaatsvervanger = ", ".join(["?"] * len(kolommenInvoeren)) # maakt een str met vraagtekens gescheiden met comma's, evenveel als als dat er kolommen zijn
-    query = f"INSERT INTO {tabelnaam} ({kolomnamen}) VALUES ({plaatsvervanger})"
-    cursor.execute(query, waardes)
+    cursor.execute(f"INSERT INTO {tabelnaam} ({kolomnamen}) VALUES ({plaatsvervanger})", waardes)
     conn.commit()
 
 def dataVerwijderen(): # deze functie is verantwoordelijk om data te verwijderen uit een tabel
-    PId = input("Wat is het id: ").strip() # TODO maak een functie waarbij de gebruiker het ID kan ophalen a.d.h.v. een datum of naam
+    PId = input("Wat is het id: ").strip()
     veiligheidsmaatregel = input("Weet u het zeker (ja/nee): ").lower().strip()
     if veiligheidsmaatregel in ("ja", "j", "y", "yes"):
         cursor.execute(f"DELETE FROM {tabelnaam} WHERE id='{PId}'")
+        conn.commit()
     else:
         print("Data niet verwijderd.")
 
@@ -69,17 +69,27 @@ def idOphalen(): # deze functie is er als de gebruiker het id van een item wilt 
     # datum / model
     datumOfNaam = input("Wilt u gebruik maken van een productiedatum of een modelaam: ").strip().lower()
     if datumOfNaam in ("productiedatum", "datum", "productie"):
-        datum = input("Van welke productiedatum wilt u het id zien: ").strip().lower()
-        cursor.execute(f"SELECT * FROM {tabelnaam} WHERE Productie_Datum='{datum}'")
-        resultaat = cursor.fetchall()
+        while True:
+            datum = input("Van welke productiedatum wilt u het id zien: ").strip().lower()
+            if datum == "":
+                print("Waarde kan niet leeg zijn.")
+            else:
+                cursor.execute(f"SELECT * FROM {tabelnaam} WHERE Productie_Datum='{datum}'")
+                resultaat = cursor.fetchall()
+                break
         try:
             print("Het id: " + str(resultaat[0][0]))
         except IndexError:
             print("De productiedatum bestaat niet")
     elif datumOfNaam in ("modelnaam", "model", "naam"):
-        modelnaam = input("Van welke modelnaam wilt u het id zien: ").lower().strip()
-        cursor.execute(F"SELECT * FROM {tabelnaam} WHERE Auto_Model='{modelnaam}'")
-        resultaat = cursor.fetchall()
+        while True:
+            modelnaam = input("Van welke modelnaam wilt u het id zien: ").lower().strip()
+            if modelnaam == "":
+                print("Waarde kan niet leeg zijn.")
+            else:
+                cursor.execute(F"SELECT * FROM {tabelnaam} WHERE Auto_Model='{modelnaam}'")
+                resultaat = cursor.fetchall()
+                break
         try:
             print("Het id: " + str(resultaat[0][0]))
         except IndexError:
